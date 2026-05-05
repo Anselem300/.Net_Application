@@ -1,0 +1,52 @@
+================For Pizza========================================================
+
+static PizzaService()
+    {
+        Pizzas = new List<Pizza>
+        {
+            new Pizza { Id = 1, Name = "Classic Italian", IsGlutenFree = false },
+            new Pizza { Id = 2, Name = "Veggie", IsGlutenFree = true },
+
+            // ✅ Added record (my contribution)
+            new Pizza { Id = 3, Name = "BBQ Chicken", IsGlutenFree = false }
+        };
+    }
+
+
+==============For working with Files=======================================================
+
+void GenerateSalesSummaryReport(IEnumerable<string> salesFiles, string outputPath)
+{
+    var report = new StringBuilder();
+    double grandTotal = 0;
+
+    report.AppendLine("Sales Summary");
+    report.AppendLine("----------------------------");
+
+    var details = new List<string>();
+
+    foreach (var file in salesFiles)
+    {
+        string salesJson = File.ReadAllText(file);
+        SalesData? data = JsonConvert.DeserializeObject<SalesData?>(salesJson);
+
+        double fileTotal = data?.Total ?? 0;
+        grandTotal += fileTotal;
+
+        string fileName = Path.GetFileName(file);
+        details.Add($"{fileName}: {fileTotal:C}");
+    }
+
+    report.AppendLine($"Total Sales: {grandTotal:C}");
+    report.AppendLine();
+    report.AppendLine("Details:");
+
+    foreach (var line in details)
+    {
+        report.AppendLine($"  {line}");
+    }
+
+    File.WriteAllText(outputPath, report.ToString());
+}
+
+GenerateSalesSummaryReport(salesFiles, reportPath);
